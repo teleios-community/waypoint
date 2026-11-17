@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Live departures from Trecho's bus terminals: time, destination, operator, bay and status.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#081016" media="(prefers-color-scheme: dark)">
+    <title>Departures · Waypoint</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body data-state="loading">
+    <header class="top">
+      <div class="top-inner">
+        <div class="identity">
+          <img src="/logo.svg" alt="" width="40" height="40">
+          <div>
+            <p class="brand">Waypoint</p>
+            <p class="tagline">Live departures from Trecho terminals</p>
+          </div>
+        </div>
+
+        <form class="picker" action="/" method="get">
+          <label for="terminal">Terminal</label>
+          <span class="select">
+            <select id="terminal" name="terminal">
+              <option value="" disabled>Choose a terminal</option>
+            </select>
+            <svg class="chevron" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <noscript><p>This page needs JavaScript to show departures.</p></noscript>
+        </form>
+
+        <p class="live" id="live"><span class="live-dot" aria-hidden="true"></span><span id="live-text">Connecting</span></p>
+      </div>
+    </header>
+
+    <main>
+      <section id="departures" aria-live="polite">
+        <div class="hero">
+          <div class="hero-text">
+            <p class="eyebrow">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="5" cy="15" r="2.2" fill="currentColor"/><path d="M5 15c0-6 10-4 10-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0.1 3.4"/><circle cx="15" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              Departures from
+            </p>
+            <div class="heading">
+              <h1 id="terminal-name">Departures</h1>
+              <p class="meta">
+                <span id="terminal-code" class="code" hidden></span>
+                <span class="updated">
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v4.2l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span id="updated">Loading departures…</span>
+                </span>
+              </p>
+            </div>
+            <ul class="summary" id="summary" aria-label="At a glance" hidden>
+              <li class="tally tally-ontime"><span class="tally-dot" aria-hidden="true"></span><span id="count-ontime">0</span> on time</li>
+              <li class="tally tally-boarding"><span class="tally-dot" aria-hidden="true"></span><span id="count-boarding">0</span> boarding</li>
+              <li class="tally tally-delayed"><span class="tally-dot" aria-hidden="true"></span><span id="count-delayed">0</span> delayed</li>
+              <li class="tally tally-changed"><span class="tally-dot" aria-hidden="true"></span><span id="count-changed">0</span> bay changed</li>
+            </ul>
+          </div>
+
+          <figure class="network" aria-hidden="true">
+            <figcaption><span>Trecho network</span><span>7 terminals</span></figcaption>
+            <svg viewBox="14 24 344 380" width="344" height="380" focusable="false">
+              <g class="routes">
+                <path d="M48 300C60 282 68 268 78 256C130 222 196 204 246 178C282 132 292 96 300 46"/>
+                <path d="M48 300C112 318 184 316 252 300"/>
+                <path d="M246 178C262 216 262 262 252 300"/>
+                <path d="M252 300C246 324 236 346 224 368"/>
+                <path d="M48 300C108 340 168 366 224 368"/>
+              </g>
+              <g class="flows">
+                <path d="M48 300C60 282 68 268 78 256C130 222 196 204 246 178C282 132 292 96 300 46"/>
+                <path d="M48 300C112 318 184 316 252 300"/>
+                <path d="M246 178C262 216 262 262 252 300"/>
+                <path d="M252 300C246 324 236 346 224 368"/>
+                <path d="M48 300C108 340 168 366 224 368"/>
+              </g>
+              <g class="node" data-city="Kano"><circle class="halo" cx="300" cy="46" r="15"/><circle class="dot" cx="300" cy="46" r="5.5"/><text x="316" y="52">Kano</text></g>
+              <g class="node" data-city="Abuja"><circle class="halo" cx="246" cy="178" r="15"/><circle class="dot" cx="246" cy="178" r="5.5"/><text x="262" y="172">Abuja</text></g>
+              <g class="node" data-city="Ibadan"><circle class="halo" cx="78" cy="256" r="15"/><circle class="dot" cx="78" cy="256" r="5.5"/><text x="78" y="234" text-anchor="middle">Ibadan</text></g>
+              <g class="node" data-city="Lagos"><circle class="halo" cx="48" cy="300" r="15"/><circle class="dot" cx="48" cy="300" r="5.5"/><text x="48" y="332" text-anchor="middle">Lagos</text></g>
+              <g class="node" data-city="Enugu"><circle class="halo" cx="252" cy="300" r="15"/><circle class="dot" cx="252" cy="300" r="5.5"/><text x="268" y="306">Enugu</text></g>
+              <g class="node" data-city="Port Harcourt"><circle class="halo" cx="224" cy="368" r="15"/><circle class="dot" cx="224" cy="368" r="5.5"/><text x="214" y="394" text-anchor="middle">Port Harcourt</text></g>
+            </svg>
+          </figure>
+        </div>
+
+        <div id="notice" class="notice" role="status" hidden>
+          <span class="notice-icon" aria-hidden="true">
+            <svg class="icon-unknown" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 21.5s-6.8-6-6.8-11.2a6.8 6.8 0 0 1 13.6 0C18.8 15.5 12 21.5 12 21.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8.6a2.1 2.1 0 1 1 2.9 2c-.6.3-.9.7-.9 1.3v.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1" fill="currentColor"/></svg>
+            <svg class="icon-down" viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="4.5" cy="17" r="2" fill="currentColor"/><path d="M6.5 15.5c2-1.6 3-3.4 3.6-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 9.2c.9-1.6 2.2-2.8 3.8-3.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="19.5" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m10.6 5.6 2.8 2.8m0-2.8-2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <svg class="icon-offline" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M2.8 9.2a13.5 13.5 0 0 1 4-2.5m4-.9a13.6 13.6 0 0 1 10.4 3.4M6 12.6a9 9 0 0 1 3.3-1.9m5.3.1A9 9 0 0 1 18 12.6M9.4 16a4.5 4.5 0 0 1 5.2 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19.4" r="1.2" fill="currentColor"/><path d="m3.5 3.5 17 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <svg class="icon-stale" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.3l2.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="notice-body">
+            <h2 id="notice-title"></h2>
+            <p id="notice-text"></p>
+          </div>
+        </div>
+
+        <div class="screen">
+          <div class="screen-head" aria-hidden="true">
+            <p class="screen-title"><span class="screen-dot"></span>Next departures</p>
+            <p class="screen-clock"><span id="clock">--:--:--</span> <abbr title="West Africa Time">WAT</abbr></p>
+            <span class="tick" id="tick" data-tick="a"></span>
+          </div>
+
+          <div class="skeleton" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <table id="board" role="table" hidden>
+            <caption class="visually-hidden">Next departures</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" class="col-time">Time</th>
+                <th scope="col" role="columnheader" class="col-destination">Destination</th>
+                <th scope="col" role="columnheader" class="col-operator">Operator</th>
+                <th scope="col" role="columnheader" class="col-bay">Bay</th>
+                <th scope="col" role="columnheader" class="col-status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="board-rows" role="rowgroup"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <p>Times are local to the terminal. The board refreshes every 15 seconds.</p>
+        <p>Trecho runs the terminals. Partner operators run the coaches.</p>
+      </div>
+    </footer>
+  </body>
+</html>
